@@ -1,0 +1,27 @@
+{
+  "projectId": "gen-lang-client-0077296396",
+  "firestoreDatabaseId": "ai-studio-89a66bda-14ce-421f-9bd6-90a886b3926e",
+  "collections": {
+    "users": ["uid", "fullName", "username", "email", "phoneNumber?", "freeFireUid?", "freeFireIgn?", "photoUrl?", "fcmToken?", "role", "accountStatus", "banReason?", "bannedAt?", "badges?", "walletBalance", "totalMatches", "totalWins", "totalEarnings", "createdAt", "updatedAt"],
+    "adminUsers": ["uid", "email", "displayName?", "permissions?", "createdAt"],
+    "tournaments": ["id", "title", "imageUrl?", "mode", "map", "matchDate", "matchTime", "matchTimestamp?", "entryFee", "prizePool", "totalSlots", "availableSlots", "perKillReward", "status", "tournamentType?", "positionRewards?", "rules?", "organizerName", "roomReleaseAt?", "roomReleased?", "cancelDeadlineMinutes?", "createdAt", "updatedAt"],
+    "tournaments/{tournamentId}/roomCredentials": ["tournamentId", "roomId", "roomPassword", "releaseAt", "note?", "updatedAt"],
+    "registrations": ["id (${tournamentId}_${userId})", "tournamentId", "userId", "tournamentTitle", "playerIgn?", "playerFfUid?", "mode", "teamId?", "teamName?", "teammates?", "entryFee", "paymentStatus", "status", "registeredAt", "updatedAt"],
+    "teams": ["id", "captainId", "name", "mode", "members", "createdAt", "updatedAt"],
+    "matches": ["id", "tournamentId", "title", "mode", "map", "matchNumber", "status", "scheduledAt?", "updatedAt"],
+    "results": ["id (${tournamentId}_${userId})", "tournamentId", "tournamentTitle?", "matchId?", "userId", "playerName", "freeFireIgn?", "position", "kills", "killReward?", "placementReward?", "winningAmount", "outcome", "screenshotUrl?", "published", "verified", "submittedAt", "updatedAt"],
+    "wallets": ["userId", "availableBalance", "totalDeposited", "totalWithdrawn", "totalWinnings", "totalSpent", "currency", "lastTournamentId?", "lastWithdrawalId?", "updatedAt"],
+    "transactions": ["id", "userId", "type", "amount", "balanceBefore", "balanceAfter", "status", "referenceId?", "description", "createdAt"],
+    "depositRequests": ["id", "userId", "userName", "methodId", "methodName", "amount", "transactionId", "trxKey?", "senderAccount?", "screenshotUrl?", "status", "adminNote?", "createdAt", "updatedAt"],
+    "usedTransactionIds": ["id (normalized uppercase alphanumeric TRX)", "transactionId", "depositRequestId", "userId", "createdAt"],
+    "withdrawalRequests": ["id", "userId", "userName", "methodId", "methodName", "amount", "accountTitle", "accountNumber", "status", "adminNote?", "createdAt", "updatedAt"],
+    "notifications": ["id", "userId (uid or 'all')", "title", "message", "type", "tournamentId?", "isRead", "createdAt"],
+    "announcements": ["id", "title", "body", "priority", "pinned", "active", "createdAt"],
+    "banners": ["id", "title", "subtitle", "imageUrl", "ctaLabel?", "targetTournamentId?", "order", "active", "createdAt"],
+    "paymentMethods": ["id", "name", "type", "accountTitle", "accountNumber", "instructions?", "minAmount", "maxAmount", "active", "order"],
+    "supportTickets": ["id", "userId", "userName", "subject", "category", "message", "status", "adminReply?", "createdAt", "updatedAt"],
+    "appSettings": ["appName", "currencySymbol", "whatsappSupportUrl?", "supportEmail?", "rulesText?", "faqItems?", "minDeposit", "minWithdrawal", "cancellationWindowMinutes?", "allowResultScreenshots", "updatedAt"],
+    "auditLogs": ["id", "actorUid", "action", "targetPath", "createdAt"],
+    "leaderboard": ["id", "userId", "playerName", "freeFireIgn", "photoUrl?", "period", "totalWins", "totalKills", "totalEarnings", "matchesPlayed", "updatedAt"]
+  }
+}

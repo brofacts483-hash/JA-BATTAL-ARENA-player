@@ -1,0 +1,241 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #09090d;
+    color: #f4f4f6;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #09090d;
+    color: #f4f4f6;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090d;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27273a;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f5c;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes badgeShineSweep {
+  0%, 58% {
+    transform: translateX(-160%) rotate(25deg);
+    opacity: 0;
+  }
+  64% {
+    opacity: 0.9;
+  }
+  82% {
+    transform: translateX(180%) rotate(25deg);
+    opacity: 0.85;
+  }
+  88%, 100% {
+    transform: translateX(200%) rotate(25deg);
+    opacity: 0;
+  }
+}
+
+@keyframes badgeChipShine {
+  0%, 55% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.7;
+  }
+  86% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0.5;
+  }
+  92%, 100% {
+    transform: translateX(280%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes proBadgeGlow {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 0 3px rgba(251, 191, 36, 0.55));
+  }
+  50% {
+    filter: brightness(1.18) drop-shadow(0 0 7px rgba(253, 224, 71, 0.9)) drop-shadow(0 0 12px rgba(245, 158, 11, 0.45));
+  }
+}
+
+@keyframes vBadgeGlow {
+  0%, 100% {
+    filter: brightness(1.02) drop-shadow(0 0 3px rgba(251, 191, 36, 0.65));
+  }
+  50% {
+    filter: brightness(1.22) drop-shadow(0 0 8px rgba(254, 240, 138, 0.95)) drop-shadow(0 0 14px rgba(245, 158, 11, 0.5));
+  }
+}
+
+.badge-shine-sweep {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0) 35%,
+    rgba(255, 251, 220, 0.85) 50%,
+    rgba(255, 255, 255, 0) 65%,
+    transparent 100%
+  );
+  animation: badgeShineSweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.badge-shine-sweep-pro {
+  animation-duration: 3.6s;
+  animation-delay: 0.8s;
+}
+
+.badge-shine-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+.badge-shine-mask-v {
+  -webkit-mask-image: url('/assets/v_rank_badge.png');
+  mask-image: url('/assets/v_rank_badge.png');
+}
+
+.badge-shine-mask-pro {
+  -webkit-mask-image: url('/assets/pro_badge.png');
+  mask-image: url('/assets/pro_badge.png');
+}
+
+.pro-badge-img-glow {
+  animation: proBadgeGlow 2.8s ease-in-out infinite;
+}
+
+.v-badge-img-glow {
+  animation: vBadgeGlow 2.4s ease-in-out infinite;
+}
+
+.badge-chip-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.badge-chip-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 210, 0.48) 50%,
+    transparent 100%
+  );
+  animation: badgeChipShine 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.v-badge-chip {
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.3), inset 0 0 8px rgba(254, 240, 138, 0.14);
+}
+
+.pro-badge-chip {
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.24), inset 0 0 8px rgba(253, 224, 71, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

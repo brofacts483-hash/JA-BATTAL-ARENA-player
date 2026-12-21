@@ -1,0 +1,6 @@
+{
+  "name": "JA BATTLE",
+  "description": "Free Fire esports tournament player app with live match registration, room credential release, secure wallet ledger, leaderboards, and shared Firebase backend.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
