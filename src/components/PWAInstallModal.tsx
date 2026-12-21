@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Download, Share, Smartphone, X } from 'lucide-react';
+import { assetUrl } from '../lib/constants';
 
 interface PWAInstallModalProps {
   open: boolean;
@@ -61,7 +62,7 @@ export function PWAInstallModal({
 
           <div className="flex items-center gap-3.5 pr-8">
             <img
-              src="/pwa-192x192.png"
+              src={assetUrl('/pwa-192x192.png')}
               alt="JA BATTLE App Icon"
               className="w-14 h-14 rounded-2xl object-cover border border-amber-400/40 shadow-lg shrink-0"
             />

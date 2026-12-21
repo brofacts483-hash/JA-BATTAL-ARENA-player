@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "742715085071",
+    "project_id": "gen-lang-client-0077296396",
+    "storage_bucket": "gen-lang-client-0077296396.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:742715085071:android:4dea2af50c6d44c2aa2e7a",
+        "android_client_info": {
+          "package_name": "COM.JABATTLE.ARENA"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "742715085071-09bb89rfp145t7usigaklrj7e5ua6q4a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZ6RpBu421O038pBoExM9C5_MZ2KII374"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "742715085071-09bb89rfp145t7usigaklrj7e5ua6q4a.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

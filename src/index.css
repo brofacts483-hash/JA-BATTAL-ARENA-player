@@ -154,6 +154,8 @@
 .badge-shine-sweep {
   position: absolute;
   inset: -20%;
+  transform-box: fill-box;
+  transform-origin: center;
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -171,28 +173,8 @@
   animation-delay: 0.8s;
 }
 
-.badge-shine-mask {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-}
-
-.badge-shine-mask-v {
-  -webkit-mask-image: url('/assets/v_rank_badge.png');
-  mask-image: url('/assets/v_rank_badge.png');
-}
-
-.badge-shine-mask-pro {
-  -webkit-mask-image: url('/assets/pro_badge.png');
-  mask-image: url('/assets/pro_badge.png');
+.badge-shine-mask-alpha {
+  mask-type: alpha;
 }
 
 .pro-badge-img-glow {

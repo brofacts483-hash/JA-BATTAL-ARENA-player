@@ -2,31 +2,37 @@ import type { PositionReward, Tournament, TournamentMap, TournamentMode, Tournam
 
 export const ADMIN_BOOTSTRAP_EMAIL = 'brofacts483@gmail.com';
 
+export function assetUrl(path: string): string {
+  const clean = path.replace(/^\/+/, '');
+  const base = import.meta.env.BASE_URL || './';
+  return base.endsWith('/') ? `${base}${clean}` : `${base}/${clean}`;
+}
+
 export const ASSETS = {
-  heroArena: '/src/assets/images/hero_arena_banner_1797165010845.jpg',
-  bermuda: '/src/assets/images/tournament_bermuda_1797165013022.jpg',
-  purgatory: '/src/assets/images/tournament_purgatory_1797165011087.jpg',
-  kalahari: '/src/assets/images/tournament_kalahari_1797165010704.jpg',
-  squadClash: '/src/assets/images/promo_squad_clash_1797165010777.jpg',
-  emblem: '/assets/aistudio/JA_Battle_Arena_Emblem_addd0dc1.png',
-  vBadge: '/assets/v_rank_badge.png',
-  proBadge: '/assets/pro_badge.png',
+  heroArena: assetUrl('/src/assets/images/hero_arena_banner_1797165010845.jpg'),
+  bermuda: assetUrl('/src/assets/images/tournament_bermuda_1797165013022.jpg'),
+  purgatory: assetUrl('/src/assets/images/tournament_purgatory_1797165011087.jpg'),
+  kalahari: assetUrl('/src/assets/images/tournament_kalahari_1797165010704.jpg'),
+  squadClash: assetUrl('/src/assets/images/promo_squad_clash_1797165010777.jpg'),
+  emblem: assetUrl('/assets/aistudio/JA_Battle_Arena_Emblem_addd0dc1.png'),
+  vBadge: assetUrl('/assets/v_rank_badge.png'),
+  proBadge: assetUrl('/assets/pro_badge.png'),
 } as const;
 
-export const MAIN_HERO_BANNER = '/assets/aistudio/JA_Battle_Arena_Tournament_Banner_f2d1425f.png';
+export const MAIN_HERO_BANNER = assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Banner_f2d1425f.png');
 
-export const LONE_WOLF_BANNER = '/assets/aistudio/Free_Fire_Lone_Wolf_Tournament_Poster_42949e54.png';
+export const LONE_WOLF_BANNER = assetUrl('/assets/aistudio/Free_Fire_Lone_Wolf_Tournament_Poster_42949e54.png');
 
 export const TOURNAMENT_BANNERS = [
-  '/assets/aistudio/JA_Battle_Arena_Tournament_Poster__2__9afc133a.png',
-  '/assets/aistudio/JA_Battle_Arena_Tournament_Poster_b4b9cd7a.png',
-  '/assets/aistudio/JA_Battle_Arena_Tournament_c6782173.png',
-  '/assets/aistudio/JA_Battle_Arena_Tournament_Poster__5__42a59176.png',
-  '/assets/aistudio/JA_Battle_Arena_Tournament_Poster__4__3ea26e31.png',
-  '/assets/aistudio/Neon_Battle_Arena_Tournament_9aa90b79.png',
-  '/assets/aistudio/JA_Battle_Arena_Tournament__3__8d1b0262.png',
-  '/assets/aistudio/JA_Battle_Arena_Tournament_Poster__3__e6192260.png',
-  '/assets/aistudio/JA_Battle_Arena_Tournament__1__cebd75f5.png',
+  assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster__2__9afc133a.png'),
+  assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster_b4b9cd7a.png'),
+  assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_c6782173.png'),
+  assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster__5__42a59176.png'),
+  assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster__4__3ea26e31.png'),
+  assetUrl('/assets/aistudio/Neon_Battle_Arena_Tournament_9aa90b79.png'),
+  assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament__3__8d1b0262.png'),
+  assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster__3__e6192260.png'),
+  assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament__1__cebd75f5.png'),
 ] as const;
 
 const LEGACY_PLACEHOLDER_IMAGES = new Set<string>([
@@ -196,7 +202,7 @@ export function formatCurrency(amount: number, symbol = 'PKR'): string {
 
 export function isSafeUrl(url?: string): boolean {
   if (!url) return false;
-  if (url.startsWith('/')) return true;
+  if (url.startsWith('/') || url.startsWith('./')) return true;
   try {
     const parsed = new URL(url);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
@@ -220,8 +226,11 @@ export function getTournamentCover(
   seed?: string,
 ): string {
   const trimmed = imageUrl?.trim();
-  if (trimmed && isSafeUrl(trimmed) && !LEGACY_PLACEHOLDER_IMAGES.has(trimmed)) {
-    return trimmed;
+  const normalized = trimmed && (trimmed.startsWith('/assets/') || trimmed.startsWith('/src/assets/'))
+    ? assetUrl(trimmed)
+    : trimmed;
+  if (normalized && isSafeUrl(normalized) && !LEGACY_PLACEHOLDER_IMAGES.has(normalized)) {
+    return normalized;
   }
   if (map === 'Lone Wolf') {
     return MAP_IMAGES['Lone Wolf'];
