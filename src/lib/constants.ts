@@ -25,7 +25,17 @@ export const LONE_WOLF_BANNER = assetUrl('/assets/aistudio/Free_Fire_Lone_Wolf_T
 
 export const FROZEN_BATTLEFRONT_BANNER = assetUrl('/assets/aistudio/Frozen_Fire_Battlefront_c160920a.png');
 
+export const WINTER_SHOWDOWN_BANNER = assetUrl('/assets/aistudio/JA_Battle_Arena__Frozen_Fire_Showdown_cf64cd05.png');
+export const NEON_WINTER_BANNER = assetUrl('/assets/aistudio/Neon_Winter_Battle_Arena_26a802b1.png');
+export const WINTER_ROYALE_BANNER = assetUrl('/assets/aistudio/Winter_Battle_Royale_Showdown_b8bc8269.png');
+export const WINTER_TROPHY_BANNER = assetUrl('/assets/aistudio/Winter_Clash_Tournament_Trophy_f5bf2e94.png');
+
 export const TOURNAMENT_BANNERS = [
+  WINTER_SHOWDOWN_BANNER,
+  NEON_WINTER_BANNER,
+  WINTER_ROYALE_BANNER,
+  WINTER_TROPHY_BANNER,
+  FROZEN_BATTLEFRONT_BANNER,
   assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster__2__9afc133a.png'),
   assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster_b4b9cd7a.png'),
   assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_c6782173.png'),
@@ -57,11 +67,11 @@ export const TOURNAMENT_MAPS: readonly TournamentMap[] = [
 ];
 
 export const MAP_IMAGES: Record<TournamentMap, string> = {
-  Bermuda: TOURNAMENT_BANNERS[0],
-  Purgatory: TOURNAMENT_BANNERS[4],
-  Kalahari: TOURNAMENT_BANNERS[3],
-  Alpine: TOURNAMENT_BANNERS[6],
-  NeXTerra: TOURNAMENT_BANNERS[5],
+  Bermuda: WINTER_SHOWDOWN_BANNER,
+  Purgatory: WINTER_ROYALE_BANNER,
+  Kalahari: WINTER_TROPHY_BANNER,
+  Alpine: NEON_WINTER_BANNER,
+  NeXTerra: FROZEN_BATTLEFRONT_BANNER,
   'Lone Wolf': LONE_WOLF_BANNER,
 };
 

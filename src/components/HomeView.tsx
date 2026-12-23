@@ -23,8 +23,12 @@ import {
   isVBadge,
   LONE_WOLF_BANNER,
   MAIN_HERO_BANNER,
+  NEON_WINTER_BANNER,
   normalizePlayerBadges,
   TOURNAMENT_BANNERS,
+  WINTER_ROYALE_BANNER,
+  WINTER_SHOWDOWN_BANNER,
+  WINTER_TROPHY_BANNER,
 } from '../lib/constants';
 import { BadgeEmblem } from './BadgeEmblem';
 import type {
@@ -134,6 +138,46 @@ export function HomeView({
         targetTournamentId: b.targetTournamentId,
       }));
 
+    const winterShowdownSlide: SlideItem = {
+      id: 'default-winter-showdown',
+      imageUrl: WINTER_SHOWDOWN_BANNER,
+      eyebrow: 'JA BATTLE · Frozen Fire Showdown',
+      title: 'Rule the Winter Throne',
+      subtitle: 'Step into flagship custom rooms, dominate the arena, and claim the champion crown.',
+      ctaLabel: 'Explore Matches',
+      modeFilter: 'All',
+    };
+
+    const neonWinterSlide: SlideItem = {
+      id: 'default-neon-winter',
+      imageUrl: NEON_WINTER_BANNER,
+      eyebrow: 'JA BATTLE · Season Arena',
+      title: 'Neon Winter Battle Arena',
+      subtitle: 'High-stakes Solo, Duo & Squad lobbies with instant slot confirmation and live Room IDs.',
+      ctaLabel: 'Squad Matches',
+      modeFilter: 'Squad',
+    };
+
+    const winterRoyaleSlide: SlideItem = {
+      id: 'default-winter-royale',
+      imageUrl: WINTER_ROYALE_BANNER,
+      eyebrow: 'Winter Royale · Championship Cup',
+      title: 'Battle Royale Showdown',
+      subtitle: 'Assemble your roster, outlast every squad on the snowfield, and lift the trophy.',
+      ctaLabel: 'View Tournaments',
+      modeFilter: 'All',
+    };
+
+    const winterTrophySlide: SlideItem = {
+      id: 'default-winter-trophy',
+      imageUrl: WINTER_TROPHY_BANNER,
+      eyebrow: 'Winter Clash · Verified Payouts',
+      title: 'Winter Clash Trophy Cup',
+      subtitle: 'Track every kill and booyah with verified match results and fast wallet payouts.',
+      ctaLabel: 'Join Now',
+      modeFilter: 'Duo',
+    };
+
     const frozenSlide: SlideItem = {
       id: 'default-frozen-battlefront',
       imageUrl: FROZEN_BATTLEFRONT_BANNER,
@@ -144,31 +188,26 @@ export function HomeView({
       modeFilter: 'All',
     };
 
+    const featuredSlides: SlideItem[] = [
+      winterShowdownSlide,
+      neonWinterSlide,
+      winterRoyaleSlide,
+      winterTrophySlide,
+      frozenSlide,
+    ];
+
+    const hasImage = (list: SlideItem[], url: string) => {
+      const filename = url.split('/').pop() || url;
+      return list.some((s) => s.imageUrl.includes(filename));
+    };
+
     if (fromDb.length >= 2) {
-      const hasFrozen = fromDb.some((s) => s.imageUrl.includes('Frozen_Fire_Battlefront_c160920a'));
-      return hasFrozen ? fromDb : [frozenSlide, ...fromDb];
+      const missingFeatured = featuredSlides.filter((s) => !hasImage(fromDb, s.imageUrl));
+      return [...missingFeatured, ...fromDb];
     }
 
     const fallbackSlides: SlideItem[] = [
-      frozenSlide,
-      {
-        id: 'default-hero',
-        imageUrl: MAIN_HERO_BANNER,
-        eyebrow: 'Garena Free Fire · Daily Lobbies',
-        title: 'JA BATTLE Championship Arena',
-        subtitle: 'Compete in 1v1 Lone Wolf, Solo, Duo & Squad custom rooms and climb the live leaderboard.',
-        ctaLabel: 'Explore Matches',
-        modeFilter: 'All',
-      },
-      {
-        id: 'default-squad',
-        imageUrl: TOURNAMENT_BANNERS[0],
-        eyebrow: 'Squad Showdown · 4v4 Custom Rooms',
-        title: 'Squad Tournaments Open Daily',
-        subtitle: 'Bring your full squad, lock your slot instantly, and win big prize pools.',
-        ctaLabel: 'Squad Matches',
-        modeFilter: 'Squad',
-      },
+      ...featuredSlides,
       {
         id: 'default-lone-wolf',
         imageUrl: LONE_WOLF_BANNER,
@@ -181,10 +220,8 @@ export function HomeView({
     ];
 
     if (fromDb.length === 1) {
-      const hasFrozen = fromDb[0].imageUrl.includes('Frozen_Fire_Battlefront_c160920a');
-      return hasFrozen
-        ? [fromDb[0], fallbackSlides[2], fallbackSlides[3]]
-        : [fromDb[0], frozenSlide, fallbackSlides[2], fallbackSlides[3]];
+      const missingFallback = fallbackSlides.filter((s) => !hasImage(fromDb, s.imageUrl));
+      return [...missingFallback, fromDb[0]];
     }
     return fallbackSlides;
   }, [banners]);
