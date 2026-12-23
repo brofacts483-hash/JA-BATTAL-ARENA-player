@@ -14,6 +14,7 @@ import {
 import {
   ASSETS,
   formatCurrency,
+  FROZEN_BATTLEFRONT_BANNER,
   hasPlayerProBadge,
   hasPlayerVBadge,
   isLoneWolfTournament,
@@ -133,11 +134,23 @@ export function HomeView({
         targetTournamentId: b.targetTournamentId,
       }));
 
+    const frozenSlide: SlideItem = {
+      id: 'default-frozen-battlefront',
+      imageUrl: FROZEN_BATTLEFRONT_BANNER,
+      eyebrow: 'Winter Drop · Squad & Solo Lobbies',
+      title: 'Frozen Fire Battlefront',
+      subtitle: 'Drop into high-intensity winter battle rooms, secure your squad, and fight for top prizes.',
+      ctaLabel: 'Join the Drop',
+      modeFilter: 'All',
+    };
+
     if (fromDb.length >= 2) {
-      return fromDb;
+      const hasFrozen = fromDb.some((s) => s.imageUrl.includes('Frozen_Fire_Battlefront_c160920a'));
+      return hasFrozen ? fromDb : [frozenSlide, ...fromDb];
     }
 
     const fallbackSlides: SlideItem[] = [
+      frozenSlide,
       {
         id: 'default-hero',
         imageUrl: MAIN_HERO_BANNER,
@@ -168,7 +181,10 @@ export function HomeView({
     ];
 
     if (fromDb.length === 1) {
-      return [fromDb[0], fallbackSlides[1], fallbackSlides[2]];
+      const hasFrozen = fromDb[0].imageUrl.includes('Frozen_Fire_Battlefront_c160920a');
+      return hasFrozen
+        ? [fromDb[0], fallbackSlides[2], fallbackSlides[3]]
+        : [fromDb[0], frozenSlide, fallbackSlides[2], fallbackSlides[3]];
     }
     return fallbackSlides;
   }, [banners]);

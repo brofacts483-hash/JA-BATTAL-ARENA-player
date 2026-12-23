@@ -23,6 +23,8 @@ export const MAIN_HERO_BANNER = assetUrl('/assets/aistudio/JA_Battle_Arena_Tourn
 
 export const LONE_WOLF_BANNER = assetUrl('/assets/aistudio/Free_Fire_Lone_Wolf_Tournament_Poster_42949e54.png');
 
+export const FROZEN_BATTLEFRONT_BANNER = assetUrl('/assets/aistudio/Frozen_Fire_Battlefront_c160920a.png');
+
 export const TOURNAMENT_BANNERS = [
   assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster__2__9afc133a.png'),
   assetUrl('/assets/aistudio/JA_Battle_Arena_Tournament_Poster_b4b9cd7a.png'),
