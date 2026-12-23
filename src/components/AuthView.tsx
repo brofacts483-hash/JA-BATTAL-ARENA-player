@@ -5,22 +5,32 @@ import {
   signInWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Hash, Lock, Mail, User } from 'lucide-react';
 import { auth, parseFriendlyError } from '../lib/firebase';
-import { ASSETS, MAIN_HERO_BANNER } from '../lib/constants';
+import {
+  ASSETS,
+  MAIN_HERO_BANNER,
+  sanitizeFreeFireUid,
+  validateFreeFireUid,
+} from '../lib/constants';
+import { ensurePlayerProfileAndWallet } from '../services/firestore';
+import type { UserProfile } from '../lib/types';
 import { useToast } from './Toast';
 
 type AuthMode = 'login' | 'register' | 'reset';
 
 interface AuthViewProps {
   onSuccess: () => void;
+  onProfileReady?: (profile: UserProfile) => void;
   onCancel?: () => void;
 }
 
-export function AuthView({ onSuccess, onCancel }: AuthViewProps) {
+export function AuthView({ onSuccess, onProfileReady, onCancel }: AuthViewProps) {
   const { showToast } = useToast();
   const [mode, setMode] = useState<AuthMode>('login');
   const [fullName, setFullName] = useState('');
+  const [freeFireUid, setFreeFireUid] = useState('');
+  const [freeFireUidError, setFreeFireUidError] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
@@ -30,6 +40,7 @@ export function AuthView({ onSuccess, onCancel }: AuthViewProps) {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setFreeFireUidError('');
     setLoading(true);
     try {
       if (mode === 'login') {
@@ -42,8 +53,22 @@ export function AuthView({ onSuccess, onCancel }: AuthViewProps) {
           setLoading(false);
           return;
         }
+        const trimmedFfUid = freeFireUid.trim();
+        const uidErr = validateFreeFireUid(trimmedFfUid);
+        if (uidErr) {
+          setFreeFireUidError(uidErr);
+          setLoading(false);
+          return;
+        }
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         await updateProfile(cred.user, { displayName: fullName.trim() });
+        const createdProfile = await ensurePlayerProfileAndWallet(cred.user, {
+          fullName: fullName.trim(),
+          freeFireUid: trimmedFfUid,
+        });
+        if (createdProfile && onProfileReady) {
+          onProfileReady(createdProfile);
+        }
         showToast('Account created! Welcome to JA BATTLE.', 'success');
         onSuccess();
       } else {
@@ -142,24 +167,67 @@ export function AuthView({ onSuccess, onCancel }: AuthViewProps) {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
-              <div className="space-y-1.5">
-                <label htmlFor="auth-name" className="text-xs font-medium text-zinc-300">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    id="auth-name"
-                    type="text"
-                    required
-                    maxLength={100}
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Muhammad Ali"
-                    className="w-full h-12 pl-10 pr-4 rounded-xl bg-[#111118] border border-white/10 focus:border-violet-500 focus:outline-none text-sm text-white placeholder:text-zinc-500"
-                  />
+              <>
+                <div className="space-y-1.5">
+                  <label htmlFor="auth-name" className="text-xs font-medium text-zinc-300">
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="auth-name"
+                      type="text"
+                      required
+                      maxLength={100}
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Muhammad Ali"
+                      className="w-full h-12 pl-10 pr-4 rounded-xl bg-[#111118] border border-white/10 focus:border-violet-500 focus:outline-none text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
                 </div>
-              </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="auth-ff-uid" className="text-xs font-medium text-zinc-300">
+                    Enter Free Fire UID <span className="text-rose-400">*</span>
+                  </label>
+                  <div className="relative">
+                    <Hash className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      id="auth-ff-uid"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="off"
+                      required
+                      maxLength={15}
+                      value={freeFireUid}
+                      onChange={(e) => {
+                        const cleaned = sanitizeFreeFireUid(e.target.value);
+                        setFreeFireUid(cleaned);
+                        if (freeFireUidError) setFreeFireUidError('');
+                      }}
+                      placeholder="e.g. 1234567890"
+                      aria-invalid={Boolean(freeFireUidError)}
+                      aria-describedby={freeFireUidError ? 'auth-ff-uid-error' : 'auth-ff-uid-hint'}
+                      className={`w-full h-12 pl-10 pr-4 rounded-xl bg-[#111118] border focus:outline-none text-sm text-white font-mono-num placeholder:text-zinc-500 ${
+                        freeFireUidError
+                          ? 'border-rose-500/70 focus:border-rose-400'
+                          : 'border-white/10 focus:border-violet-500'
+                      }`}
+                    />
+                  </div>
+                  {freeFireUidError ? (
+                    <p id="auth-ff-uid-error" className="text-xs text-rose-400 leading-snug">
+                      {freeFireUidError}
+                    </p>
+                  ) : (
+                    <p id="auth-ff-uid-hint" className="text-[11px] text-zinc-500">
+                      Digits only (6–15 digits) from your Free Fire profile.
+                    </p>
+                  )}
+                </div>
+              </>
             )}
 
             <div className="space-y-1.5">
@@ -246,6 +314,7 @@ export function AuthView({ onSuccess, onCancel }: AuthViewProps) {
                   type="button"
                   onClick={() => {
                     setError('');
+                    setFreeFireUidError('');
                     setMode('register');
                   }}
                   className="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer"
@@ -260,6 +329,7 @@ export function AuthView({ onSuccess, onCancel }: AuthViewProps) {
                   type="button"
                   onClick={() => {
                     setError('');
+                    setFreeFireUidError('');
                     setMode('login');
                   }}
                   className="text-amber-400 hover:text-amber-300 font-semibold cursor-pointer"

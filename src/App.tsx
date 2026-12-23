@@ -62,6 +62,7 @@ import { LeaderboardView } from './components/LeaderboardView';
 import { ProfileView } from './components/ProfileView';
 import { TournamentDetailModal } from './components/TournamentDetailModal';
 import { BannedAccountView } from './components/BannedAccountView';
+import { FreeFireUidModal } from './components/FreeFireUidModal';
 import { NotificationPopupModal } from './components/NotificationPopupModal';
 import { PWAInstallModal } from './components/PWAInstallModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
@@ -164,6 +165,7 @@ function JaBattleShell() {
   const initialBacklogIdsRef = useRef<string[]>([]);
 
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const [uidPromptSkippedFor, setUidPromptSkippedFor] = useState<string | null>(null);
   const [installDismissed, setInstallDismissed] = useState<boolean>(() => {
     try {
       return window.sessionStorage.getItem(INSTALL_DISMISSED_SESSION_KEY) === '1';
@@ -395,6 +397,7 @@ function JaBattleShell() {
     return (
       <AuthView
         onSuccess={() => setShowAuthScreen(false)}
+        onProfileReady={(created) => setProfile(created)}
         onCancel={() => setShowAuthScreen(false)}
       />
     );
@@ -433,9 +436,22 @@ function JaBattleShell() {
     ? registrations.find((r) => r.tournamentId === selectedTournament.id && r.status !== 'cancelled')
     : undefined;
 
-  const showInstallModal = !isInstalled && !installDismissed && !showAuthScreen && !isAccountRestricted;
+  const showFreeFireUidPrompt = Boolean(
+    user &&
+      profile &&
+      !isAccountRestricted &&
+      !showAuthScreen &&
+      !profile.freeFireUid?.trim() &&
+      uidPromptSkippedFor !== user.uid,
+  );
+  const showInstallModal =
+    !isInstalled && !installDismissed && !showAuthScreen && !isAccountRestricted && !showFreeFireUidPrompt;
   const activePopup =
-    !isAccountRestricted && !showAuthScreen && !showInstallModal && notifPopupQueue.length > 0
+    !isAccountRestricted &&
+    !showAuthScreen &&
+    !showFreeFireUidPrompt &&
+    !showInstallModal &&
+    notifPopupQueue.length > 0
       ? notifPopupQueue[0]
       : null;
   const popupMatchingTournament = activePopup?.tournamentId
@@ -716,6 +732,17 @@ function JaBattleShell() {
           onAction={handlePopupAction}
         />
       )}
+      {/* Prompt signed-in users without a Free Fire UID to add one */}
+      {showFreeFireUidPrompt && user && (
+        <FreeFireUidModal
+          uid={user.uid}
+          onSaved={(savedUid) => {
+            setProfile((prev) => (prev ? { ...prev, freeFireUid: savedUid } : prev));
+          }}
+          onSkip={() => setUidPromptSkippedFor(user.uid)}
+        />
+      )}
+
       {/* App Install Popup (Install / Cancel) */}
       <PWAInstallModal
         open={showInstallModal}

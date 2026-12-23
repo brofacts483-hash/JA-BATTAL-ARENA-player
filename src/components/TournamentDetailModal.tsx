@@ -18,8 +18,10 @@ import {
   getTournamentMapLabel,
   getTournamentModeLabel,
   isLoneWolfTournament,
+  sanitizeFreeFireUid,
   STATUS_LABELS,
   STATUS_TEXT_COLORS,
+  validateFreeFireUid,
 } from '../lib/constants';
 import { parseFriendlyError } from '../lib/firebase';
 import {
@@ -164,14 +166,17 @@ export function TournamentDetailModal({
       );
       return;
     }
-    if (isLoneWolf) {
-      if (playerIgn.trim().length < 2) {
+    if (isLoneWolf || requiredTeammates === 0) {
+      if (isLoneWolf && playerIgn.trim().length < 2) {
         showToast('Please enter your Free Fire IGN to join this 1v1 match.', 'error');
         return;
       }
-      if (playerFfUid.trim().length < 4) {
-        showToast('Please enter your valid Free Fire UID to join this 1v1 match.', 'error');
-        return;
+      if (isLoneWolf || playerFfUid.trim()) {
+        const uidErr = validateFreeFireUid(playerFfUid);
+        if (uidErr) {
+          showToast(uidErr, 'error');
+          return;
+        }
       }
     }
     if (requiredTeammates > 0 && teamName.trim().length < 2) {
@@ -181,6 +186,7 @@ export function TournamentDetailModal({
 
     setSubmitting(true);
     try {
+      const resolvedFfUid = (playerFfUid.trim() || profile.freeFireUid?.trim() || '').slice(0, 20);
       await joinTournament(
         tournament,
         profile,
@@ -188,13 +194,12 @@ export function TournamentDetailModal({
           ? {
               teamName: teamName.trim(),
               teammates: teammates.filter((m) => m.freeFireIgn.trim() || m.freeFireUid.trim()),
+              playerFfUid: resolvedFfUid || undefined,
             }
-          : isLoneWolf
-            ? {
-                playerIgn: playerIgn.trim(),
-                playerFfUid: playerFfUid.trim(),
-              }
-            : undefined,
+          : {
+              playerIgn: playerIgn.trim() || undefined,
+              playerFfUid: resolvedFfUid || undefined,
+            },
       );
       if (tournament.entryFee > 0) {
         onJoinedPaid();
@@ -500,18 +505,18 @@ export function TournamentDetailModal({
                 </div>
               )}
 
-              {isLoneWolf && profile && (
+              {requiredTeammates === 0 && profile && (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-white">
-                      1v1 Lone Wolf Player Entry
+                      {isLoneWolf ? '1v1 Lone Wolf Player Entry' : 'Solo Player Entry'}
                     </h3>
                     <span className="text-[11px] text-amber-300 font-medium">Single player</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
                       type="text"
-                      required
+                      required={isLoneWolf}
                       maxLength={40}
                       value={playerIgn}
                       onChange={(e) => setPlayerIgn(e.target.value)}
@@ -520,10 +525,12 @@ export function TournamentDetailModal({
                     />
                     <input
                       type="text"
-                      required
-                      maxLength={20}
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      required={isLoneWolf}
+                      maxLength={15}
                       value={playerFfUid}
-                      onChange={(e) => setPlayerFfUid(e.target.value)}
+                      onChange={(e) => setPlayerFfUid(sanitizeFreeFireUid(e.target.value))}
                       placeholder="Your Free Fire UID"
                       className="h-11 px-3.5 rounded-xl bg-[#0C0C12] border border-white/10 text-sm text-white font-mono-num placeholder:text-zinc-500 focus:border-violet-500 focus:outline-none"
                     />
@@ -556,6 +563,12 @@ export function TournamentDetailModal({
                       </div>
                     )}
                   </div>
+                  {profile?.freeFireUid && (
+                    <p className="text-[11px] text-zinc-400">
+                      Captain Free Fire UID:{' '}
+                      <span className="text-amber-300 font-mono-num">{profile.freeFireUid}</span>
+                    </p>
+                  )}
 
                   <input
                     type="text"

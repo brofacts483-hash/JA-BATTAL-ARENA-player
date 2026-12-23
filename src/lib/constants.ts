@@ -123,6 +123,26 @@ export const VALIDATION_LIMITS = {
   idRegex: /^[a-zA-Z0-9_\-]+$/,
 } as const;
 
+export const FREE_FIRE_UID_REGEX = /^\d{6,15}$/;
+
+export function sanitizeFreeFireUid(raw: string): string {
+  return (raw || '').replace(/\D/g, '').slice(0, 15);
+}
+
+export function validateFreeFireUid(raw: string): string | null {
+  const clean = (raw || '').trim();
+  if (!clean) {
+    return 'Please enter your Free Fire UID.';
+  }
+  if (!/^\d+$/.test(clean)) {
+    return 'Free Fire UID must contain digits only (0–9).';
+  }
+  if (clean.length < 6 || clean.length > 15) {
+    return 'Free Fire UID must be between 6 and 15 digits.';
+  }
+  return null;
+}
+
 export const PRESET_PLAYER_BADGES = [
   'V Badge',
   'Pro Badge',

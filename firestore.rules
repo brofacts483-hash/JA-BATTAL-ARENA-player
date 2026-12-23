@@ -265,6 +265,13 @@ service cloud.firestore {
         d.updatedAt == request.time;
     }
 
+    function isValidUserFfUidUpdate(d) {
+      return ('freeFireUid' in d) &&
+        d.freeFireUid is string &&
+        d.freeFireUid.size() <= 20 &&
+        d.updatedAt == request.time;
+    }
+
     function isValidTournamentSlotUpdate(d) {
       return d.availableSlots is int && d.availableSlots >= 0 &&
         d.updatedAt == request.time;
@@ -450,6 +457,11 @@ service cloud.firestore {
             'fullName', 'username', 'phoneNumber', 'freeFireUid',
             'freeFireIgn', 'photoUrl', 'fcmToken', 'updatedAt'
           ])
+        ) ||
+        // Lightweight owner Free Fire UID update (works even if Admin Panel added metadata)
+        (isOwner(userId) && isSignedIn() && isValidUserFfUidUpdate(incoming()) &&
+          existing().accountStatus == 'active' &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['freeFireUid', 'updatedAt'])
         ) ||
         // Atomic wallet balance & match count sync during paid tournament join
         (isOwner(userId) && isSignedIn() && isValidUserJoinUpdate(incoming()) &&

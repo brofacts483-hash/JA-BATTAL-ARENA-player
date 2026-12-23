@@ -19,7 +19,7 @@ import {
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import type { User } from 'firebase/auth';
 import { auth, db, handleFirestoreError, isFirestoreOfflineError, OperationType, storage } from '../lib/firebase';
-import { normalizeTransactionId, VALIDATION_LIMITS } from '../lib/constants';
+import { normalizeTransactionId, validateFreeFireUid, VALIDATION_LIMITS } from '../lib/constants';
 import type {
   Announcement,
   AppSettings,
@@ -47,11 +47,15 @@ function makeDocId(prefix: string): string {
   return `${prefix}_${Date.now()}_${rand}`;
 }
 
-export async function ensurePlayerProfileAndWallet(user: User, extra?: { fullName?: string; username?: string; phoneNumber?: string }): Promise<UserProfile | null> {
+export async function ensurePlayerProfileAndWallet(
+  user: User,
+  extra?: { fullName?: string; username?: string; phoneNumber?: string; freeFireUid?: string },
+): Promise<UserProfile | null> {
   const userRef = doc(db, 'users', user.uid);
   const walletRef = doc(db, 'wallets', user.uid);
   let currentOp: OperationType = OperationType.GET;
   let currentPath = `users/${user.uid}`;
+  const cleanExtraFfUid = (extra?.freeFireUid || '').trim().slice(0, VALIDATION_LIMITS.ffUidMax);
   try {
     const snap = await getDoc(userRef);
     let profile: UserProfile;
@@ -65,7 +69,7 @@ export async function ensurePlayerProfileAndWallet(user: User, extra?: { fullNam
         username,
         email: (user.email || '').slice(0, 160),
         phoneNumber: (extra?.phoneNumber || user.phoneNumber || '').slice(0, VALIDATION_LIMITS.phoneMax),
-        freeFireUid: '',
+        freeFireUid: cleanExtraFfUid,
         freeFireIgn: display.slice(0, VALIDATION_LIMITS.ffIgnMax),
         photoUrl: (user.photoURL || '').slice(0, 500),
         role: 'player' as const,
@@ -85,6 +89,16 @@ export async function ensurePlayerProfileAndWallet(user: User, extra?: { fullNam
       profile = fresh.data() as UserProfile;
     } else {
       profile = snap.data() as UserProfile;
+      // Handle race where onAuthStateChanged created the doc before signup finished supplying freeFireUid
+      if (cleanExtraFfUid && !profile.freeFireUid?.trim()) {
+        currentOp = OperationType.UPDATE;
+        currentPath = `users/${user.uid}`;
+        await updateDoc(userRef, {
+          freeFireUid: cleanExtraFfUid,
+          updatedAt: serverTimestamp(),
+        });
+        profile = { ...profile, freeFireUid: cleanExtraFfUid };
+      }
     }
 
     currentOp = OperationType.GET;
@@ -138,6 +152,24 @@ export async function updatePlayerProfile(
       clean.photoUrl = updates.photoUrl.trim().slice(0, 500);
     }
     await updateDoc(doc(db, 'users', uid), clean);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updatePlayerFreeFireUid(uid: string, rawFreeFireUid: string): Promise<string> {
+  const cleanUid = rawFreeFireUid.trim();
+  const validationError = validateFreeFireUid(cleanUid);
+  if (validationError) {
+    throw new Error(validationError);
+  }
+  const path = `users/${uid}`;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      freeFireUid: cleanUid.slice(0, VALIDATION_LIMITS.ffUidMax),
+      updatedAt: serverTimestamp(),
+    });
+    return cleanUid;
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
